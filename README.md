@@ -1,36 +1,109 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CABINET
 
-## Getting Started
+> A secure council inside your head.
 
-First, run the development server:
+CABINET is a voice-first, multi-agent decision council inspired by _Inside Out_.
+You ask a life/work question, a council of AI agents debates it in structured
+rounds, each agent speaks with a distinct ElevenLabs voice **one at a time**, a
+Guardian agent blocks malicious prompt-injection, and a Moderator delivers a
+clear final recommendation.
+
+This repo currently contains the **frontend experience, audio/debate
+orchestration, and ElevenLabs integration**. The council backend is mocked so
+the whole thing is demoable today and easy to swap for the real GraphN endpoint.
+
+## Stack
+
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS v4
+- ElevenLabs TTS via a server-side API route (no keys in the browser)
+
+## Quick start
 
 ```bash
+npm install
+cp .env.example .env.local   # optional — add ElevenLabs keys for real voices
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The app works **with zero configuration** — without ElevenLabs keys it falls
+back to simulated speech + transcript, so the demo never breaks.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How to demo
 
-## Learn More
+1. The default question is pre-filled. Click **Start Council**.
+2. Watch agent cards move through `thinking → queued → speaking → done`.
+3. The **current speaker** is highlighted with an animated ring + waveform, and
+   audio plays sequentially — never overlapping.
+4. The **Debate Timeline** fills with Round 1, Round 2, Guardian, Moderator, and
+   Operator messages.
+5. The **Final Recommendation** card summarizes consensus, tension,
+   recommendation, what you must decide, what to watch out for, and the next
+   action.
 
-To learn more about Next.js, take a look at the following resources:
+Try the scenario buttons (Hackathon Scope, Founder Decision, Burnout Check)
+for one-click demos.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ElevenLabs voices
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Set these in `.env.local` (server-side only):
 
-## Deploy on Vercel
+- `ELEVENLABS_API_KEY` — your API key.
+- `ELEVENLABS_VOICE_<AGENT>` — a voice ID per agent (see `.env.example`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Voice settings (stability/style/etc.) live in
+`src/lib/innerboard/voiceConfig.ts`. The `/api/tts` route streams audio bytes
+back to the client; the key never reaches the browser. If a voice is missing or
+ElevenLabs fails, the agent continues with transcript + a small "voice
+unavailable" notice.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Wiring up the real backend (GraphN)
+
+`POST /api/council/run` currently returns mock data from
+`src/lib/innerboard/mockCouncil.ts`. Replace the body of
+`src/app/api/council/run/route.ts` with a call to your orchestrator and return
+the same `CouncilRunResponse` shape — the frontend needs no other changes.
+
+## Architecture
+
+```
+src/
+  app/
+    page.tsx                      # renders <CabinetApp/>
+    api/tts/route.ts              # ElevenLabs TTS proxy (server-only key)
+    api/council/run/route.ts      # council orchestration (mock today)
+  components/innerboard/          # all UI (modular, one concern per file)
+    CabinetApp.tsx                # top-level orchestration
+    CouncilRoom.tsx, AgentCard.tsx, AgentAvatar.tsx
+    CurrentSpeaker.tsx, AudioControls.tsx, Waveform.tsx
+    DebateTimeline.tsx, DebateMessageCard.tsx
+    GuardianLog.tsx, FinalRecommendation.tsx
+    QuestionInput.tsx, ScenarioButtons.tsx, Header.tsx, StatusIndicator.tsx
+  hooks/
+    useAudioQueue.ts              # sequential one-speaker-at-a-time playback
+    useCouncilRun.ts              # backend fetch + loading/error state
+    useSpeechInput.ts             # optional browser voice input
+  lib/innerboard/
+    types.ts, agents.ts, scenarios.ts, agentState.ts
+    voiceConfig.ts, ttsClient.ts, councilClient.ts, mockCouncil.ts
+```
+
+The most important piece is `useAudioQueue` — it guarantees a single speaker at
+a time, fetches each voice just-in-time, simulates speech when audio is
+unavailable, and supports pause / resume / skip / stop.
+
+## Extending to video avatars
+
+`AgentAvatar.tsx` is intentionally isolated. Swap its emoji medallion for a
+video/lip-synced avatar without touching the rest of the UI.
+
+## Scripts
+
+```bash
+npm run dev     # dev server
+npm run build   # production build
+npm run start   # serve the build
+npm run lint    # eslint
+```

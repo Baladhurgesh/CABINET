@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05060d;
+  --foreground: #e7e9f3;
 }
 
 @theme inline {
@@ -12,15 +12,191 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, rgba(236, 72, 153, 0.12), transparent 55%),
+    radial-gradient(900px 700px at 0% 30%, rgba(16, 185, 129, 0.1), transparent 55%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* ----- Cinematic helpers ------------------------------------------------ */
+
+.glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.02)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-strong {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.03)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.text-glow {
+  text-shadow: 0 0 24px rgba(129, 140, 248, 0.5);
+}
+
+/* Thin custom scrollbar for timelines/logs */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+/* ----- Animations ------------------------------------------------------- */
+
+@keyframes ib-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(129, 140, 248, 0.35);
+    opacity: 0.92;
+  }
+  50% {
+    box-shadow: 0 0 28px 4px rgba(129, 140, 248, 0.45);
+    opacity: 1;
+  }
+}
+
+@keyframes ib-speaking-ring {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(56, 189, 248, 0.55),
+      0 0 38px 6px rgba(56, 189, 248, 0.25);
+  }
+  70% {
+    box-shadow:
+      0 0 0 14px rgba(56, 189, 248, 0),
+      0 0 48px 10px rgba(56, 189, 248, 0.35);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(56, 189, 248, 0),
+      0 0 38px 6px rgba(56, 189, 248, 0.25);
+  }
+}
+
+@keyframes ib-blocked-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 26px 4px rgba(248, 113, 113, 0.55);
+  }
+}
+
+@keyframes ib-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ib-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ib-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-thinking {
+  animation: ib-pulse-glow 1.8s ease-in-out infinite;
+}
+.anim-speaking {
+  animation: ib-speaking-ring 1.6s ease-out infinite;
+}
+.anim-blocked {
+  animation: ib-blocked-pulse 1.4s ease-in-out infinite;
+}
+.anim-fade-up {
+  animation: ib-fade-up 0.45s ease-out both;
+}
+.anim-spin-slow {
+  animation: ib-spin-slow 8s linear infinite;
+}
+
+.eq-bar {
+  animation: ib-eq 0.9s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* ----- Stage orbs ------------------------------------------------------- */
+
+@keyframes ib-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes ib-orb-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes ib-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.anim-orb-breathe {
+  animation: ib-orb-breathe 1.6s ease-in-out infinite;
+}
+.anim-orb-ring {
+  animation: ib-orb-ring 1.8s ease-out infinite;
+}
+.anim-float {
+  animation: ib-float 5s ease-in-out infinite;
 }

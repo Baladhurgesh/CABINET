@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Allow the cloudflared dev tunnel to reach dev resources / API routes.
+  allowedDevOrigins: ["*.trycloudflare.com"],
 };
 
 export default nextConfig;
